@@ -1,0 +1,11 @@
+{
+  "model": "Qwen3-Embedding-4B-Q4_K_M",
+  "quantized_revision": "f4602530db1d980e16da9d7d3a70294cf5c190be",
+  "upstream_revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+  "weights": {
+    "bytes": 2496703776,
+    "filename": "Qwen3-Embedding-4B-Q4_K_M.gguf",
+    "sha256": "2b0cf8f17b4c723c27303015383c27ec4bf2d8314bb677d05e920dd70bb0f16b",
+    "url": "https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF/resolve/f4602530db1d980e16da9d7d3a70294cf5c190be/Qwen3-Embedding-4B-Q4_K_M.gguf"
+  }
+}

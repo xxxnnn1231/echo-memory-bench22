@@ -1,0 +1,17 @@
+{
+  "max_chars": 16000,
+  "base_chars": 4000,
+  "chunk_chars": 1000,
+  "chunk_overlap": 180,
+  "candidate_limit": 48,
+  "evidence_limit": 15,
+  "recent_turns": 2,
+  "algorithm_only": true,
+  "selective_memory": true,
+  "event_vectors": false,
+  "embedding_enabled": false,
+  "embedding_model": "local:BAAI/bge-small-zh-v1.5",
+  "embedding_dimensions": 512,
+  "embedding_revision": "7999e1d3359715c523056ef9478215996d62a620",
+  "dense_min_similarity": 0.68
+}

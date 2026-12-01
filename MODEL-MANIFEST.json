@@ -1,0 +1,100 @@
+{
+  "answer_and_judge": "Provided by the evaluator, outside the plugin.",
+  "base_installer_sha256": "dd0e36df7193998c09fb1012e3bf3a666bd4df2eddc3e4a3e177bdc9de9899dc",
+  "base_version": "v0.12.0",
+  "default_system_calls": [
+    {
+      "asset_lock": "model_service/passage-assets.json",
+      "billing": "Official local-model tariff on backend prompt tokens including the query instruction",
+      "dimensions": 1024,
+      "gateway_model": "local:Qwen3-Embedding-4B-Q4_K_M",
+      "gguf_sha256": "2b0cf8f17b4c723c27303015383c27ec4bf2d8314bb677d05e920dd70bb0f16b",
+      "inputs": "original passages at ingest; the current message with visible conversational context at retrieve, plus visible pending original passages",
+      "kind": "embedding",
+      "license": "Apache-2.0",
+      "license_file": "model_service/QWEN-LICENSE.txt",
+      "path": "/embeddings",
+      "phases": [
+        "ingest",
+        "retrieve"
+      ],
+      "pooling": "last token, leading 1024 of 2560 dimensions renormalized",
+      "precision": "GGUF Q4_K_M",
+      "quantized_revision": "f4602530db1d980e16da9d7d3a70294cf5c190be",
+      "quantized_source": "https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF",
+      "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+      "source": "https://huggingface.co/Qwen/Qwen3-Embedding-4B"
+    }
+  ],
+  "distribution": {
+    "includes_model_weights": false,
+    "includes_native_binaries": false,
+    "includes_python_wheels": false,
+    "parent_source_manifest_sha256": "eb1cf6c7556ccfe01781103dfa5e00fd2c30ae212642df668ade11a11f22113a",
+    "requires": "See 安装与验证.md; offline operator prepares verified assets before gateway startup.",
+    "runtime_parent_archive_sha256": "746b93899f0c32a95d8f0ff3fa553328cef729473101d0b96b4635b8e63a9184",
+    "type": "operator-prestaged"
+  },
+  "lexical_resources": [
+    {
+      "license": "MIT",
+      "license_file": "competition/echo_competition/word_data/LICENSE.txt",
+      "name": "Jieba Chinese word frequency dictionary",
+      "revision": "67fa2e36e72f69d9134b8a1037b83fbb070b9775",
+      "source": "https://github.com/fxsjy/jieba/blob/67fa2e36e72f69d9134b8a1037b83fbb070b9775/jieba/dict.txt",
+      "uncompressed_sha256": "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8"
+    }
+  ],
+  "memory_chat_model": null,
+  "memory_reranker": null,
+  "organizer_harness_revision": "0d8cde311a0d095f1e2122241294e6ac90b763e9",
+  "passage_ordering": {
+    "calibration": "Numeric coefficients calibrated on public development evidence. Development comparisons group related questions by fact family.",
+    "method": "Linear rank fusion over retrieval positions, time, speaker, neighbouring turns and lexical features.",
+    "model_calls": false
+  },
+  "plugin_license": "MIT",
+  "profile": "competition/profile.local-reader.json",
+  "profile_overrides": {
+    "catalogued_sources": false,
+    "device_reader": false,
+    "evidence_limit": 32,
+    "landmark_embeddings": false,
+    "qwen_passages": true,
+    "supplementary_originals": 17
+  },
+  "requires": {
+    "entry_process": "Separate local process; does not receive evaluator credentials, dataset paths, or provider configuration.",
+    "evaluate_ledger_inputs": [
+      "harness/runs/bench22/spend-ledger.jsonl",
+      "harness/runs/bench22/natural/spend-ledger.jsonl"
+    ],
+    "evaluator_environment": {
+      "BENCH22_HOME": "organizer benchmark-2.2 directory",
+      "OPENAI_BASE_URL": "organizer metering gateway"
+    },
+    "gateway_environment": {
+      "BENCH22_LOCAL_URL": "OpenAI-compatible local model /v1 endpoint reachable from the organizer gateway"
+    },
+    "python_wheel": {
+      "lock": "requirements.lock",
+      "one_per_platform": [
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "platform": "Linux x86_64（glibc）",
+          "sha256": "fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249",
+          "url": "https://files.pythonhosted.org/packages/8c/3d/1e1db36cfd41f895d266b103df00ca5b3cbe965184df824dec5c08c6b803/numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-win_amd64.whl",
+          "platform": "Windows x64",
+          "sha256": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2",
+          "url": "https://files.pythonhosted.org/packages/36/fa/8c9210162ca1b88529ab76b41ba02d433fd54fecaf6feb70ef9f124683f1/numpy-2.2.6-cp312-cp312-win_amd64.whl"
+        }
+      ],
+      "version": "numpy==2.2.6"
+    }
+  },
+  "system": "echo-memory-comp-single-encoder",
+  "version": "v0.37.8-rc.1+slim.1"
+}

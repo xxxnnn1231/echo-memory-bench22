@@ -1,0 +1,5 @@
+name: astrbot_plugin_echo_memory
+display_name: 回声记忆（Echo Memory）
+desc: 证据式长期记忆：原文入库、事件上下文、多问题检索、两跳来源链与当天事项、可审计引用。内置 Web 控制台。
+version: v1.9.3-daily22.8
+author: local
