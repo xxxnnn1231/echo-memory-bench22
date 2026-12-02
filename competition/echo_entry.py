@@ -89,7 +89,7 @@ class EntryProcess:
                     _, body, phase, tag = msg
                     if (op not in ("ingest", "retrieve", "check") or
                             phase not in ("ingest", "retrieve") or body.get("model") != MODEL or
-                            set(body) - {"model", "input", "dimensions", "text_type"} or
+                            set(body) != {"model", "input"} or
                             getattr(self.gateway, "token", "")):
                         raise ValueError("entry requested an undeclared operation")
                     # Use the live entry client: the official runner may update its system label.
@@ -131,7 +131,9 @@ class EntryProcess:
             except OSError:
                 pass
             try:
-                proc.wait(timeout=4)
+                # Closing an isolated database and unloading NumPy can take a
+                # few seconds on a busy host. Only a stuck worker needs a kill.
+                proc.wait(timeout=20)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=10)

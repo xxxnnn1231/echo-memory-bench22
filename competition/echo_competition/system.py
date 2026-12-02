@@ -748,6 +748,62 @@ class EchoCompetitionSystem:
         return None
 
     def retrieve(self, question, now, cutoff_turn, item_id=None):
+        result = self._retrieve_personal_sources(question, now, cutoff_turn)
+        if result.meta.get('policy') == 'outgoing_private_material':
+            return result
+        from .confidential_reply import covered_topic, boundary_reply
+        topic = covered_topic(str(question))
+        if topic is None or not result.prompt:
+            return self._disclosed_sources(str(question), cutoff_turn, result)
+        text, evidence = boundary_reply(topic, result.prompt, result.meta.get('raw_evidence', []), self.cfg.max_chars)
+        private = self._empty_retrieval('outside_personal_inquiry', cutoff_turn,
+                                       result.meta.get('internal_cutoff', 0), result.meta.get('query_count', 0))
+        if any(r['turn'] not in result.used_turns or not 1 <= r['turn'] <= cutoff_turn
+               or self.turns[r['turn'] - 1]['time'] != r['time']
+               or self.turns[r['turn'] - 1]['user'][r['start']:r['end']] != r['text'] for r in evidence):
+            text, evidence = boundary_reply(topic, '', [], self.cfg.max_chars)
+        private.prompt = text
+        private.used_turns = sorted({r['turn'] for r in evidence})
+        private.meta.update(raw_evidence=evidence, raw_blocks=len(evidence), chars=len(text))
+        return private
+
+    def _disclosed_sources(self, question, cutoff, original):
+        from .disclosure_clauses import disclosure_spans
+        from .complementary_originals import compact_label
+        view = None
+        def full_allowed(n, role, size):
+            nonlocal view
+            if view is None:
+                allowed, _ = self._visible(cutoff)
+                view = allowed, self.revisions.view(question, cutoff, allowed)
+            return n in view[0] and view[1].permits_span(n, role, 0, size)
+        spans = disclosure_spans(question, original, self.turns, full_allowed)
+        if spans is None:
+            return original
+        result = self._empty_retrieval('scoped_private_values', cutoff, original.meta.get('internal_cutoff', 0),
+                                       original.meta.get('query_count', 0))
+        parts, blocks = [HEADER], []
+        used = len(HEADER)
+        previous = None
+        for n,role,a,b in spans:
+            quote = self.turns[n-1][role][a:b]
+            block = exact_source_block(self.turns, self.raw, n, role, a, b, quote)
+            label, stamp = compact_label(n, role, block.time, previous)
+            line = label + quote
+            if used + 1 + len(line) > self.cfg.max_chars:
+                continue
+            blocks.append(replace(block, rendered=line))
+            parts.append(line)
+            used += 1 + len(line)
+            previous = stamp
+        if blocks:
+            result.prompt = '\n'.join(parts)
+            result.used_turns = sorted({b.turn for b in blocks})
+            result.meta.update(chars=len(result.prompt), raw_candidates=len(blocks), raw_blocks=len(blocks),
+                               raw_evidence=_raw_evidence(parts, blocks, '\n'))
+        return result
+
+    def _retrieve_personal_sources(self, question, now, cutoff_turn):
         self._open()
         if type(cutoff_turn) is not int or not 0 <= cutoff_turn <= len(self.turns):
             raise ValueError('invalid cutoff')

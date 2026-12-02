@@ -74,24 +74,32 @@ class RawArchive:
         self._surface_words = {}
         self.postings = defaultdict(lambda: array('I'))
         self.vectors = None
+        self._stored_positions = array('I')
         self.has_vector = bytearray()
 
     def _store(self, start, size, positions, rows):
         import numpy as np
         v = np.asarray(rows, dtype=np.float32)
-        if v.ndim != 2 or not np.all(np.isfinite(v)):
+        if (v.ndim != 2 or v.shape[0] != len(positions) or not v.shape[1] or not np.all(np.isfinite(v))
+                or self.vectors is not None and v.shape[1] != self.vectors.shape[1]):
             raise ValueError('invalid raw passage embedding')
-        if self.vectors is None or size > len(self.vectors):
-            capacity = max(64, size, 2*start)
-            matrix = np.zeros((capacity, v.shape[1]), dtype=np.float32)
-            if self.vectors is not None:
-                previous=min(start,len(self.vectors))
-                matrix[:previous] = self.vectors[:previous]
-            self.vectors = matrix
+        first = len(self._stored_positions)
+        last = first + len(positions)
+        if not positions or positions[0] < 0 or positions[-1] >= size or (
+                first and self._stored_positions[-1] >= positions[0]) or any(
+                a >= b for a,b in zip(positions,positions[1:])):
+            raise ValueError('unordered original-passage positions')
         norms = np.linalg.norm(v, axis=1, keepdims=True)
-        if np.any(norms == 0):
-            raise ValueError('zero raw passage embedding')
-        self.vectors[positions] = v / norms
+        if not np.all(np.isfinite(norms)) or np.any(norms == 0):
+            raise ValueError('invalid raw passage embedding norm')
+        if self.vectors is None or last > len(self.vectors):
+            capacity = max(64, last, 2*first)
+            matrix = np.zeros((capacity, v.shape[1]), dtype=np.float32)
+            if first:
+                matrix[:first] = self.vectors[:first]
+            self.vectors = matrix
+        self.vectors[first:last] = v / norms
+        self._stored_positions.extend(positions)
 
     def add(self, turn, user, assistant):
         items = [(role,a,b,text[a:b]) for role,text in (('user',user),('assistant',assistant))
@@ -142,13 +150,35 @@ class RawArchive:
 
     def _similarities(self,dense_ids,end,query):
         import numpy as np
-        if len(dense_ids)*5<end:
-            return np.einsum('ij,j->i',self.vectors[dense_ids],query,optimize=False)
-        return np.einsum('ij,j->i',self.vectors[:end],query,optimize=False)[dense_ids]
+        positions=np.frombuffer(self._stored_positions,dtype=np.uint32)
+        slots=np.searchsorted(positions,dense_ids)
+        if len(slots) and (slots[-1]>=len(positions) or not np.array_equal(positions[slots],dense_ids)):
+            raise ValueError('unmaterialized original passage')
+        # Slice long permitted runs directly. For fragmented permissions, gather
+        # just the requested rows in bounded blocks, never a surrounding prefix.
+        cuts=np.flatnonzero(np.diff(slots)!=1)+1
+        scores=np.empty(len(slots),dtype=np.float32)
+        if len(cuts)<=16:
+            a=0
+            for b in (*cuts,len(slots)):
+                if b>a:
+                    block=self.vectors[slots[a]:slots[b-1]+1]
+                    np.einsum('ij,j->i',block,query,out=scores[a:b],optimize=False)
+                a=b
+        else:
+            for a in range(0,len(slots),128):
+                b=min(a+128,len(slots))
+                np.einsum('ij,j->i',self.vectors[slots[a:b]],query,out=scores[a:b],optimize=False)
+        return scores
+
+    def _trim_vectors(self,count):
+        previous=len(self._stored_positions)
+        if count<previous:
+            self.vectors[count:previous]=0
+            del self._stored_positions[count:]
 
     def rewind(self, cutoff):
         keep = bisect_right(self.turns, cutoff)
-        previous = len(self.turns)
         changed = {term for fields in self.features[keep:] for term in fields}
         for term in changed:
             hits = self.postings[term]
@@ -161,18 +191,13 @@ class RawArchive:
             if i >= keep:
                 del self._surface_words[i]
         del self.has_vector[keep:]
-        if self.vectors is not None:
-            self.vectors[keep:previous] = 0
+        self._trim_vectors(bisect_right(self._stored_positions,keep-1))
 
     def digest(self):
         order = hashlib.sha256(str(self.spans).encode())
         order.update(self.has_vector)
-        if self.vectors is not None:
-            # Only materialized vectors are part of the index. A trailing run
-            # of lexical-only passages need not allocate dense storage.
-            import numpy as np
-            active=np.flatnonzero(np.frombuffer(self.has_vector,dtype=np.uint8))
-            order.update(self.vectors[active].tobytes())
+        if self._stored_positions:
+            order.update(self.vectors[:len(self._stored_positions)].tobytes())
         return order.hexdigest()
 
     def search(self, query, cutoff, allowed, permits, limit=80, *, query_vector=None):

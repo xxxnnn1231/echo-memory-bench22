@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 import sqlite3
 
+from . import passage_encoder
+
 
 def _ceiling(error):
     return any(cls.__name__ == 'CeilingExceeded' for cls in type(error).__mro__)
@@ -80,6 +82,11 @@ class DenseMemory:
         rows = result.get('data') if isinstance(result, dict) else None
         if not isinstance(rows, list) or len(rows) != len(texts):
             raise ValueError('invalid embedding envelope')
+        if model == passage_encoder.METERED_MODEL and rows:
+            first = rows[0].get('embedding') if isinstance(rows[0], dict) else None
+            if not isinstance(first, list) or not 0 < len(first) <= dimensions:
+                raise ValueError('invalid projected passage width')
+            dimensions = len(first)
         ordered = {}
         for row in rows:
             if (not isinstance(row, dict) or type(row.get('index')) is not int or

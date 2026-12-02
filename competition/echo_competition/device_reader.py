@@ -49,13 +49,23 @@ class PassageEmbeddingGateway:
         self.transport=transport
         self.passage=passage
         self.landmarks=landmarks
+        self.passage_width=None
 
     def post(self,route,body,phase,tag=''):
         if self.passage and route=='/embeddings' and body.get('model')==passage_encoder.METERED_MODEL:
             kind='query' if phase=='retrieve' and tag!='echo.pending-document.v1' else 'document'
             if phase not in ('ingest','retrieve') or body.get('text_type','document')!=kind:
                 raise ValueError('unexpected passage embedding phase')
-            passage_encoder.inputs(body)
+            texts=passage_encoder.inputs(body)
+            wire={'model': passage_encoder.METERED_MODEL, 'input': texts}
+            result=self.transport.post(route,wire,phase,tag)
+            projected=passage_encoder.reduce_output(result,len(texts))
+            width=len(projected['data'][0]['embedding'])
+            if self.passage_width is not None and width != self.passage_width:
+                raise ValueError('local passage dimension changed during this memory session')
+            if phase == 'ingest' and self.passage_width is None:
+                self.passage_width=width
+            return projected
         else:
             if not self.landmarks:
                 raise ValueError('this profile accepts only its declared passage encoder')

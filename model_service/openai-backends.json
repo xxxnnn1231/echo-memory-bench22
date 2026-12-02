@@ -1,0 +1,49 @@
+{
+  "cuda_runtime": "13.5",
+  "platforms": {
+    "linux-x64": {
+      "cpu": [
+        {
+          "filename": "llama-b12816-bin-ubuntu-x64.tar.gz",
+          "sha256": "794b1c2814c16b92abe39e798b6fbf649f0e51c473ef469065b94415f4eb4b41",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12816/llama-b12816-bin-ubuntu-x64.tar.gz"
+        }
+      ],
+      "cuda": [
+        {
+          "filename": "llama-b12816-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "f3d7b3cc4e80293c5bd8e0c72b59fd08e75111b1f1a84c10614e412c22536daa",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12816/llama-b12816-bin-ubuntu-cuda-13.5-x64.tar.gz"
+        },
+        {
+          "filename": "cudart-llama-b12816-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "11f0671abfece3d2c9cc1c2db0f7fd6a991abf8c0e7b356ae948cc7ba20e53a6",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12816/cudart-llama-b12816-bin-ubuntu-cuda-13.5-x64.tar.gz"
+        }
+      ]
+    },
+    "windows-x64": {
+      "cpu": [
+        {
+          "filename": "llama-b12816-bin-win-cpu-x64.zip",
+          "sha256": "fa45b73943826569f2669186d6a09d9fc52bb63d4dc52631a76b64f9eede0a08",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12816/llama-b12816-bin-win-cpu-x64.zip"
+        }
+      ],
+      "cuda": [
+        {
+          "filename": "llama-b12816-bin-win-cuda-13.5-x64.zip",
+          "sha256": "db6e2608a9a055df10ba810ed236ada2b876afcc5284098f902baa55bf6de294",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12816/llama-b12816-bin-win-cuda-13.5-x64.zip"
+        },
+        {
+          "filename": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+          "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12816/cudart-llama-bin-win-cuda-13.5-x64.zip"
+        }
+      ]
+    }
+  },
+  "release": "b12816",
+  "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b12816"
+}
