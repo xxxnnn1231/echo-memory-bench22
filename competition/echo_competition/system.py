@@ -684,6 +684,26 @@ class EchoCompetitionSystem:
         return allows_unsolicited_notice(role,quote,day,
             lambda:self.base.service.dates_in(quote,written),reported_on=written)
 
+    def _proposal_header(self, span, day):
+        from .agenda_sources import provisional_notice
+        n, role, start, end = span
+        row = self.turns[n-1]
+        text = row[role][start:end]
+        origin = self.daybook.occurrence(day, span) if self.daybook is not None else None
+        target = origin[2] if origin else day
+        if not provisional_notice(role, text, target, self.base.service.dates_in(text,self.base._as_date(row['time']))):
+            return None
+        header = (HEADER + '\n今天是' + day.isoformat() + '。原话里有当时在商量的打算。'
+                  '先回应眼前的话，需要用到时，说清谁提出了什么、有何条件。已经确定的部分按原话说；'
+                  '是否答应、是否成行，需要后来的记录。')
+        if origin and origin[1]:
+            phrase = origin[1]
+            if '周末' in phrase:
+                header += '\n原话提到“' + phrase + '”，没有单凭这句话定到某一天。'
+            else:
+                header += '\n按原发言日换算，“' + phrase + '”对应' + target.isoformat() + '。'
+        return header
+
     def _opening_retrieval(self, question, now, cutoff, allowed, internal, revisions):
         if (pause_reminders(question) or not self.base.cfg.due_memory_enabled or not self.base.cfg.due_memory_limit
                 or (self.base.service.reports_change(question)
@@ -735,6 +755,7 @@ class EchoCompetitionSystem:
                 continue
             header = (HEADER + '\n今天是' + day.isoformat()
                       + '。下面是约在今天、尚无完成记录的约定。原话里的相对日期以当时为准，回应时按今天的日期表达，并保留当时约好的条件。')
+            header = self._proposal_header((n,role,start,end), day) or header
             result = self._source_result('open_agreement', header, [*antecedents,(n, role, start, end)],
                                          cutoff, allowed, internal, revisions)
             if result is None:
@@ -1653,6 +1674,7 @@ class EchoCompetitionSystem:
         explanation=self.daybook.describe(day,spans[0])
         if explanation:
             label+='\n'+explanation
+        label = self._proposal_header(spans[0], day) or label
         result=self._source_result('open_agreement',label,spans[:self.lexical_limit],
                                    cutoff,allowed,internal,revisions)
         if result is not None:

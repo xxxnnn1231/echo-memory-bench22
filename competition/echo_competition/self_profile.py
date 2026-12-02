@@ -413,10 +413,10 @@ def birthday_sources(history,allowed,cutoff,permits,question=''):
             if not explicit and _BIRTH_REPLY.search(line) and n>1 and n-1 in allowed and history[n-2]:
                 earlier=history[n-2]
                 answer=earlier['assistant']
-                question=re.search(r'你(?:自己|本人)?的?(?:生日|生辰)[^。！？\n]{0,40}[？?]',answer)
-                if (question and earlier.get('time','')[:10]==history[n-1].get('time','')[:10]
-                        and permits(n-1,'assistant',*question.span())):
-                    prior=(n-1,'assistant',*question.span())
+                earlier_question=re.search(r'你(?:自己|本人)?的?(?:生日|生辰)[^。！？\n]{0,40}[？?]',answer)
+                if (earlier_question and earlier.get('time','')[:10]==history[n-1].get('time','')[:10]
+                        and permits(n-1,'assistant',*earlier_question.span())):
+                    prior=(n-1,'assistant',*earlier_question.span())
             if not explicit and not prior:
                 continue
             span=(n,'user',*sentence.span())

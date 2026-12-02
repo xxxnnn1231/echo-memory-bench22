@@ -1,6 +1,5 @@
 """Rank agreements between visible original utterances and the question's own words."""
 from bisect import bisect_left, bisect_right
-from collections import Counter
 from functools import lru_cache
 from math import log1p, sqrt
 import re
@@ -26,12 +25,15 @@ def corroborate(archive,query_fields,history,valid,ranking,limit):
         return []
     end=len(valid)
     total=int(np.count_nonzero(valid))
-    hidden=Counter(term for i in np.flatnonzero(~valid) for term in archive.features[i])
+    all_visible = total == end
 
     @lru_cache(maxsize=None)
     def weight(term):
         hits=archive.postings.get(term,())
-        df=bisect_left(hits,end)-hidden[term]
+        df = bisect_left(hits, end)
+        if df and not all_visible:
+            positions = np.frombuffer(hits, dtype=np.uint32, count=df)
+            df = int(np.count_nonzero(valid[positions]))
         return (.48 if term[0]=='b' else 1.)*max(.1,log1p((total-df+.5)/(df+.5)))
 
     @lru_cache(maxsize=None)

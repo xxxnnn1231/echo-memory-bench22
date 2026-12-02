@@ -1,10 +1,12 @@
-# 榆忆 · Bench 2.2 独立记忆系统 v0.37.12-rc.1+portable.1
+# 榆忆 · Bench 2.2 独立记忆系统 v0.37.15-rc.1
 
 榆忆原名「回声记忆」。[报名时的源码](https://github.com/xxxnnn1231/echo-memory-bench22/tree/eb82702195f8a07f590be42ebafd2e5e678ff2cd)和[经过完整公开 Dev 测试的轻量安装包](https://raw.githubusercontent.com/xxxnnn1231/echo-memory-bench22/c226dda64475e6a9a921f83a788726829857b9e6/echo-memory-bench22-v0.37.8-rc.1%2Bslim.1.zip)保留原名。安装包的 SHA-256 是 `148bc9cea1229b1aeeb2e8aefe3307fd7dd38962c0b31a8d868a6143a295a5e3`。
 
 这是主办方 Bench 2.2 `System` 接口的轻量源码包，入口 `echo-memory-comp-single-encoder`。它从已写入的对话中检索原话，只用一个本地 4B 向量模型。答题和判分由评测方提供。
 
 **主办方可在 CPU、CUDA 或 Vulkan 上提供同一个本地千问服务。** [离线安装与预检](安装与验证.md)列出了分平台的预置文件和校验方法。 离线评测不下载依赖。若没有环境准备环节，请先与网关操作者确认。
+
+回看旧时间点会使用当时已完成的向量批次。检索时只统计有权读取的原段。个人资料追问保留当轮问法及相应历史原话。
 
 默认 `bench.py` 在独立进程里运行记忆系统，使用不含评测令牌、供应商密钥、题库路径和代理配置的环境。工作进程只接收逐轮历史、当前问题、逻辑时间与截止轮；它请求的本地向量由评测侧适配器用参赛身份转交官方网关。网关操作者设置 `BENCH22_LOCAL_URL`；评测进程设置 `OPENAI_BASE_URL`。模型服务运行账户不设置 `BENCH22_EVAL_TOKEN`。
 

@@ -1,4 +1,4 @@
-"""Operator CLI for the Echo Bench 2.2 memory system."""
+"""榆忆 · Bench 2.2 记忆系统的安装与评测工具。"""
 import argparse
 from collections import Counter
 from contextlib import contextmanager, nullcontext
@@ -198,7 +198,7 @@ def main(argv=None):
     if args.command=='install-astrbot':
         from model_service.install_astrbot import install
         path,previous=install(ROOT,args.data_dir)
-        print('已安装回声记忆。可在 AstrBot 的插件管理中重新加载：',path)
+        print('已安装榆忆。可在 AstrBot 的插件管理中重新加载：',path)
         if previous:
             print('上一版插件已保存在',previous)
         return

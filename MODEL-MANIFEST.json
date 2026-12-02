@@ -104,5 +104,5 @@
     }
   },
   "system": "echo-memory-comp-single-encoder",
-  "version": "v0.37.12-rc.1+portable.1"
+  "version": "v0.37.15-rc.1"
 }

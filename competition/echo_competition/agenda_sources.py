@@ -90,6 +90,34 @@ def allows_unsolicited_notice(role, quote, day, resolve, *, reported_on=None):
     return False
 
 
+_PROPOSAL = re.compile(r'我(?:本来|自己|也|正|还)?(?:打算|考虑|琢磨)(?:着|要)?|'
+                       r'我(?:也|还)?想(?:去|把|带|在|和|跟|请|约|订|借|试|坐)|'
+                       r'(?:想|要)(?:拉|邀|约)我|(?:问我|问我要)(?:想不想|要不要|去不去)|'
+                       r'(?:想|希望)让我[^。！？!?；;\n]{0,16}(?:陪|一起|一道)')
+_ACCEPTED = re.compile(r'(?:我(?:们|俩)?|咱们)(?:也|已经|当时|就)?(?:答应了|约好|约了|订好|定好|同意了)|'
+                       r'已经(?:约好|订好|约定|确定)|就这么定|就定在|预约成功|报名成功')
+_REQUESTED = re.compile(r'提醒我|记得叫我|帮我记着|托你记|记得喊我')
+
+
+def provisional_notice(role, quote, day, dated_offsets):
+    """Does the dated source describe a proposal still being discussed?"""
+    if role != 'user' or not _PROPOSAL.search(quote):
+        return False
+    dates = list(dated_offsets)
+    scopes = [quote]
+    if len({value for _, value in dates}) > 1:
+        clauses = list(_NOTICE_CLAUSE.finditer(quote))
+        anchors = [(part.start(), {value for pos, value in dates if part.start() <= pos < part.end()})
+                   for part in clauses]
+        anchors = [(pos, values) for pos, values in anchors if values]
+        scopes = [quote[pos:anchors[i+1][0] if i+1 < len(anchors) else len(quote)]
+                  for i,(pos,values) in enumerate(anchors) if values == {day}]
+    elif dates and dates[0][1] != day:
+        return False
+    own = '。'.join(_QUOTED_SPEECH.sub(' ', scope) for scope in scopes)
+    return bool(_PROPOSAL.search(own) and not _REQUESTED.search(own) and not _ACCEPTED.search(own))
+
+
 def quiet_request(question):
     pause=_PAUSE.search(question)
     if not pause:
